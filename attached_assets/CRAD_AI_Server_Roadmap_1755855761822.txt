@@ -1,0 +1,244 @@
+CRAD AI SERVER ROADMAP (TXT EXPORT)
+Last updated: 2025-08-22 (Africa/Kigali)
+
+============================================================
+0) PURPOSE
+============================================================
+Build an AI backend ("CRAD Assistant Server") that ingests soil, weather, market, and policy data to produce actionable recommendations: crop selection, fertilizer plans (type/dose/timing), pesticide/disease risk management, irrigation schedules, sustainability and profitability guidance. The OpenAI Assistant (GPT) is used for reasoning + dialogue; domain ML models handle predictions. This file is formatted for direct use in Replit as a build blueprint.
+
+Source conceptual framework summarized from: "Updated conceptual framework- CRAD.docx".
+
+============================================================
+1) HIGH-LEVEL ARCHITECTURE
+============================================================
+Frontend (mobile/web/IoT)  <--REST/GraphQL-->  CRAD AI Server
+                                             ├─ Gateway/API (FastAPI)
+                                             ├─ AuthN/AuthZ (JWT + RBAC)
+                                             ├─ Orchestrator (business logic)
+                                             ├─ LLM Layer (OpenAI GPT, function/tool calls)
+                                             ├─ Retrieval Layer (Vector DB + embeddings)
+                                             ├─ ML Services (yield, disease, irrigation)
+                                             ├─ Data Integrations (weather, soil, market)
+                                             ├─ Databases (Postgres + Object store)
+                                             └─ Telemetry (logs, metrics, traces)
+
+Runtime: Docker; optional Kubernetes for scale.
+Infra: Replit (dev), then any cloud (Railway/Fly/Render/AWS/GCP/Azure).
+
+============================================================
+2) CORE CAPABILITIES (as API services)
+============================================================
+2.1 Crop Suitability Engine
+- Inputs: soil (pH, NPK, OM, texture, moisture, depth, compaction, salinity, microbes), environment (temp, rain, humidity, sun, wind, altitude, slope, season), past rotation/intercrop.
+- Output: ranked crop list + reasoning + planting window.
+
+2.2 Fertilizer Optimizer
+- Inputs: soil nutrients, crop target yield, growth stage, rainfall forecast, water availability.
+- Output: product type (organic/inorganic), NPK+micro rates, split timings, warnings.
+
+2.3 Pest/Disease Risk Predictor
+- Inputs: crop, microclimate/forecast, soil moisture, historical incidents.
+- Output: risk score, likely pathogens/pests, pesticide/biocontrol advice, safe windows.
+
+2.4 Water Management
+- Inputs: soil moisture/texture, ET, rain forecast, crop stage.
+- Output: irrigation schedule (method, volume, timing), rainwater harvesting tips.
+
+2.5 Market Optimization
+- Inputs: regional prices/demand, crop cycle, farm size/resources.
+- Output: profit estimates, crop alternatives, risk scenarios.
+
+2.6 Sustainability & Compliance
+- Outputs: carbon footprint proxy, erosion risk, biodiversity/rotation suggestions, policy limits (fertilizer/pesticide).
+
+============================================================
+3) TECH STACK
+============================================================
+- Language/Framework: Python 3.11 + FastAPI
+- LLM: OpenAI GPT (chat + function calling)
+- Embeddings: text-embedding-3-large (or latest) -> Vector DB (Pinecone/Weaviate/FAISS)
+- ML: PyTorch/Scikit-learn (yield regression, classification for disease)
+- Data: PostgreSQL (core), Redis (caching, queues), S3-compatible object storage
+- ETL/Scheduling: Prefect/APScheduler/Celery (optional)
+- Auth: JWT (PyJWT) + OAuth2 Password Flow
+- Observability: uvicorn logs + OpenTelemetry exporter + Prometheus/Grafana (optional)
+
+============================================================
+4) EXTERNAL DATA SOURCES (pluggable)
+============================================================
+- Weather/Forecast: OpenWeather/NASA POWER/ECMWF APIs
+- Soil: FAO/ISRIC (SoilGrids), local lab imports (CSV) and in-field sensor streams
+- Market: FAOStat, local ministry portals, commodity exchanges
+- Policy: National pesticide/fertilizer registries; limits, subsidies
+
+============================================================
+5) REPO LAYOUT (suggested)
+============================================================
+/app
+  /api            # FastAPI routers (v1 endpoints)
+  /services       # business logic
+  /llm            # GPT client, prompt templates, tools
+  /retrieval      # embeddings, vector DB client
+  /ml             # models, training/inference
+  /data_pipelines # ETL for weather/soil/market
+  /db             # SQL models, migrations (alembic)
+  /schemas        # Pydantic models
+  /config         # env handling
+  /tests          # pytest
+main.py           # FastAPI entry
+Dockerfile
+requirements.txt
+README.md
+
+============================================================
+6) ENV VARS (.env example for Replit)
+============================================================
+OPENAI_API_KEY=sk-...
+DATABASE_URL=postgresql+psycopg://user:pass@host:5432/crad
+VECTOR_DB_URL=...
+WEATHER_API_KEY=...
+OBJECT_STORE_ENDPOINT=...
+JWT_SECRET=change_me
+REGION_DEFAULT=RW
+TZ_DEFAULT=Africa/Kigali
+
+============================================================
+7) DATABASE PRIMER (PostgreSQL)
+============================================================
+tables:
+- farms(id, owner_id, name, location_geojson, area_ha, altitude_m, slope_pct)
+- soil_samples(id, farm_id, date, ph, n_ppm, p_ppm, k_ppm, om_pct, texture, moisture_pct, salinity_ds_m, depth_cm, compaction_kpa, microbes_json)
+- crops(id, common_name, variety, climate_zone, temp_min_c, temp_max_c, ph_min, ph_max, water_need_mm, season_window, notes)
+- rotations(farm_id, season, crop_id, intercropping_json)
+- recommendations(id, farm_id, request_json, response_json, created_at)
+- market_prices(id, region, crop_id, price_per_kg, date)
+- policies(id, region, type, payload_json, effective_date)
+- users(id, email, hash, role) + tokens, sessions
+
+Indexes on farm_id/date; PostGIS optional for geo.
+
+============================================================
+8) VECTOR DB SCHEMA
+============================================================
+namespaces:
+- "crops_knowledge": crop facts, best practices, regional notes
+- "fertilizers": product specs, nutrient curves, solubility
+- "pesticides": approved actives, labels, PHI/REI, resistance mgmt
+- "policies": country/regional limits, subsidies, bans
+- "howto": explainers for farmer-facing responses
+
+Fields: id, text, metadata(region, crop, source, version), embedding
+
+============================================================
+9) API ENDPOINTS (FastAPI, v1) — MINIMUM SET
+============================================================
+POST /v1/ingest/soil
+- body: SoilSample schema
+- effect: store + trigger recompute
+
+GET /v1/recommend/crops?farm_id=&season=YYYY-MM
+- returns: ranked crops + rationale + window + risk
+
+POST /v1/recommend/fertilizer
+- body: { farm_id, crop_id, target_yield, soil_sample_id, forecast_window_days }
+- returns: product type, NPK/micro dosage, timing schedule, warnings
+
+POST /v1/recommend/pest_disease
+- body: { farm_id, crop_id, stage, forecast_window_days }
+- returns: risks + mitigation (chemical + biological) + safe windows
+
+POST /v1/recommend/irrigation
+- body: { farm_id, crop_id, soil_sample_id, forecast_window_days }
+- returns: schedule {method, volume_mm, timing}
+
+POST /v1/chat
+- body: { farm_id?, message }
+- server: RAG over vector DB + tool calls to services; returns answer + cited sources
+
+============================================================
+10) LLM ORCHESTRATION (OpenAI Assistants-style)
+============================================================
+- System prompt: “You are CRAD, an agronomy assistant for Rwanda-first, global-ready. Provide practical, region-aware guidance. Use tools to compute, never guess precise doses without data. Explain briefly, avoid jargon, cite internal sources and policy where relevant.”
+- Tools exposed to LLM:
+  - tool.get_weather(farm_id, days)
+  - tool.get_latest_soil(farm_id)
+  - tool.calc_crop_suitability(farm_id, season)
+  - tool.optimize_fertilizer(params)
+  - tool.predict_pests(params)
+  - tool.plan_irrigation(params)
+  - tool.retrieve_knowledge(query, filters)
+- Retrieval: embed user question + farm context; query vector DB; return top-k passages into LLM context.
+- Safety rails: pesticide names gated by policy check; numeric doses double-checked by rule engine.
+
+============================================================
+11) ML MODELS (first pass)
+============================================================
+- Yield Regression: features = soil (pH, NPK, OM, texture, moisture), weather aggregates (GDD, rainfall, humidity), management (rotation); target = t/ha.
+- Disease Classifier: random forest/XGBoost on crop + forecast + humidity/leaf wetness proxies; output risk 0-1 + SHAP for reasons.
+- Irrigation Heuristic: FAO-56 inspired ETc calculation + soil bucket model; refine later with ML.
+
+Training loop:
+- Data split by farm/season; cross-validate by region; track MAE/F1.
+- Feedback ingestion: user corrections and realized yields → periodic retrain.
+
+============================================================
+12) RULES & POLICY GUARDS
+============================================================
+- Enforce pesticide label rules: max doses/season, PHI, REI; block disallowed actives per region.
+- Fertilizer caps per crop/soil to prevent burn and runoff.
+- Explainability: every numeric recommendation carries a plain-language “why.”
+
+============================================================
+13) DEVOPS & DEPLOYMENT
+============================================================
+- FastAPI run: uvicorn main:app --host 0.0.0.0 --port 8000
+- Container: Dockerfile + multi-stage build, non-root user
+- CI: pytest + mypy + ruff
+- Secrets: .env (never commit)
+- Telemetry: request logs, structured JSON, request-id
+- Backups: Postgres daily snapshot; object store versioning
+- Migrations: alembic upgrade head
+
+============================================================
+14) SECURITY & PRIVACY
+============================================================
+- JWT + RBAC (roles: admin, agronomist, farmer, viewer)
+- PII minimization; region-level aggregation for analytics
+- GDPR-like: consent records, data deletion endpoint
+- Rate limiting + input validation; prevent prompt injection via tool parameterization
+
+============================================================
+15) QUICKSTART (Replit)
+============================================================
+1. Create Python repl. Add files per layout. Paste this roadmap in README for reference.
+2. Add requirements.txt (fastapi, uvicorn, openai, pydantic, psycopg[binary], sqlalchemy, httpx, numpy, pandas, scikit-learn, torch or xgboost, python-dotenv, pinecone-client OR weaviate-client, redis, passlib[bcrypt], pyjwt).
+3. Create .env using the sample above.
+4. Implement /v1/chat first (RAG + simple tool stubs that return mock values).
+5. Replace mocks with real integrations (weather, DB, vector DB).
+6. Add one ML model (irrigation or crop suitability) end-to-end.
+7. Add feedback logging and admin dashboard later.
+
+============================================================
+16) SAMPLE PROMPT TEMPLATE (system)
+============================================================
+You are CRAD, an agronomy assistant serving farmers in Rwanda (Africa/Kigali timezone) and globally. Always check local policies before recommending pesticides or fertilizer doses. Prefer sustainable practices and clear explanations. Use tools to compute numeric values. If data is missing, ask for the minimal needed inputs and provide safe ranges, not guesses.
+
+============================================================
+17) MINIMUM TESTS
+============================================================
+- /v1/ingest/soil accepts realistic payload and persists.
+- /v1/recommend/crops returns sorted list with reasons.
+- /v1/chat cites at least one retrieved source and calls at least one tool.
+- Policy guard blocks a banned pesticide in region=RW.
+
+============================================================
+18) ROADMAP MILESTONES
+============================================================
+M1 (2 weeks): Scaffolding, /v1/chat with RAG, mock tools.
+M2 (4 weeks): Soil ingest + crop suitability v0 + irrigation heuristic.
+M3 (6-8 weeks): Fertilizer optimizer + disease risk v0 + weather integration.
+M4 (10-12 weeks): Policy guardrails, market module, basic dashboard, feedback loop.
+M5 (ongoing): Model retraining schedule, multi-region expansion, device/IoT integration.
+
+============================================================
+END OF FILE

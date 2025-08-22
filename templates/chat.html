@@ -1,0 +1,470 @@
+{% extends "base.html" %}
+
+{% block title %}AI Assistant - CRAD AI{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Chat Header -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex align-items-center">
+                        <div class="me-3">
+                            <div class="bg-light bg-opacity-25 rounded-circle p-2">
+                                <i data-feather="message-circle" data-size="24"></i>
+                            </div>
+                        </div>
+                        <div>
+                            <h4 class="mb-1">CRAD AI Assistant</h4>
+                            <p class="mb-0 small">Your agricultural advisor for Rwanda and beyond</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body bg-light">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="mb-2">
+                                <i data-feather="help-circle" class="me-1"></i>
+                                Ask me about:
+                            </h6>
+                            <ul class="list-unstyled small mb-0">
+                                <li>• Crop selection and rotation</li>
+                                <li>• Fertilizer recommendations</li>
+                                <li>• Pest and disease management</li>
+                                <li>• Irrigation planning</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="mb-2">
+                                <i data-feather="map-pin" class="me-1"></i>
+                                Context-aware advice:
+                            </h6>
+                            <ul class="list-unstyled small mb-0">
+                                <li>• Rwanda climate & soils</li>
+                                <li>• Seasonal recommendations</li>
+                                <li>• Policy compliance</li>
+                                <li>• Market insights</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat Interface -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-0">
+                    <!-- Farm Selection -->
+                    <div class="border-bottom p-3">
+                        <label for="farmSelect" class="form-label small fw-bold">
+                            <i data-feather="map" class="me-1"></i>
+                            Farm Context (Optional)
+                        </label>
+                        <select class="form-select form-select-sm" id="farmSelect">
+                            <option value="">General agricultural advice</option>
+                            {% for farm in current_user.farms %}
+                            <option value="{{ farm.id }}">{{ farm.name }}</option>
+                            {% endfor %}
+                        </select>
+                        <div class="form-text">Select a farm for personalized advice based on your soil data and conditions.</div>
+                    </div>
+
+                    <!-- Chat Messages -->
+                    <div class="chat-messages p-3" id="chatMessages" style="height: 400px; overflow-y: auto;">
+                        <!-- Welcome Message -->
+                        <div class="d-flex mb-3">
+                            <div class="me-3">
+                                <div class="bg-primary rounded-circle p-2 text-white">
+                                    <i data-feather="cpu" data-size="16"></i>
+                                </div>
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="bg-light rounded p-3">
+                                    <p class="mb-2">
+                                        <strong>Welcome to CRAD AI!</strong> 👋
+                                    </p>
+                                    <p class="mb-0">
+                                        I'm your agricultural advisor, ready to help you make informed decisions about your farming operations. 
+                                        You can ask me about crop selection, fertilizer application, pest management, irrigation planning, and more.
+                                    </p>
+                                </div>
+                                <small class="text-muted">CRAD AI Assistant</small>
+                            </div>
+                        </div>
+
+                        <!-- Example questions -->
+                        <div class="d-flex mb-3">
+                            <div class="me-3">
+                                <div class="bg-primary rounded-circle p-2 text-white">
+                                    <i data-feather="cpu" data-size="16"></i>
+                                </div>
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="bg-light rounded p-3">
+                                    <p class="mb-2"><strong>Try asking:</strong></p>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <button class="btn btn-sm btn-outline-primary mb-2 w-100 question-btn" 
+                                                    data-question="What crops should I plant in Season B for my altitude?">
+                                                What crops for Season B?
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-primary mb-2 w-100 question-btn" 
+                                                    data-question="How much fertilizer do I need for maize on my farm?">
+                                                Fertilizer for maize?
+                                            </button>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <button class="btn btn-sm btn-outline-primary mb-2 w-100 question-btn" 
+                                                    data-question="When should I irrigate my beans during dry season?">
+                                                Irrigation timing?
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-primary mb-2 w-100 question-btn" 
+                                                    data-question="How to manage coffee berry disease organically?">
+                                                Organic pest control?
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <small class="text-muted">Click any question to get started</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Chat Input -->
+                    <div class="border-top p-3">
+                        <form id="chatForm">
+                            <div class="input-group">
+                                <input type="text" 
+                                       class="form-control" 
+                                       id="messageInput" 
+                                       placeholder="Ask your agricultural question..."
+                                       required>
+                                <button class="btn btn-primary" type="submit" id="sendButton">
+                                    <i data-feather="send" data-size="16"></i>
+                                </button>
+                            </div>
+                        </form>
+                        <div class="form-text mt-2">
+                            <i data-feather="shield" class="me-1" data-size="12"></i>
+                            All recommendations are AI-generated. Please verify with local experts for critical decisions.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat Tips -->
+            <div class="card border-0 shadow-sm mt-4">
+                <div class="card-header bg-transparent border-0">
+                    <h6 class="mb-0">
+                        <i data-feather="lightbulb" class="me-2"></i>
+                        Pro Tips for Better Advice
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="d-flex">
+                                <div class="me-3 text-primary">
+                                    <i data-feather="target"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-1">Be Specific</h6>
+                                    <small class="text-muted">
+                                        Include details like crop variety, farm size, current growth stage, or specific problems you're facing.
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <div class="d-flex">
+                                <div class="me-3 text-success">
+                                    <i data-feather="map-pin"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-1">Provide Context</h6>
+                                    <small class="text-muted">
+                                        Select your farm above for personalized advice, or mention your location and growing conditions.
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <div class="d-flex">
+                                <div class="me-3 text-info">
+                                    <i data-feather="calendar"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-1">Mention Timing</h6>
+                                    <small class="text-muted">
+                                        Specify which season (A or B), current month, or when you plan to plant for seasonal advice.
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <div class="d-flex">
+                                <div class="me-3 text-warning">
+                                    <i data-feather="database"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-1">Share Data</h6>
+                                    <small class="text-muted">
+                                        If you have soil test results or weather observations, include them for more accurate recommendations.
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const chatForm = document.getElementById('chatForm');
+    const messageInput = document.getElementById('messageInput');
+    const sendButton = document.getElementById('sendButton');
+    const chatMessages = document.getElementById('chatMessages');
+    const farmSelect = document.getElementById('farmSelect');
+    const questionButtons = document.querySelectorAll('.question-btn');
+
+    // Handle example question buttons
+    questionButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const question = this.getAttribute('data-question');
+            messageInput.value = question;
+            sendMessage();
+        });
+    });
+
+    // Handle form submission
+    chatForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        sendMessage();
+    });
+
+    function sendMessage() {
+        const message = messageInput.value.trim();
+        if (!message) return;
+
+        // Add user message to chat
+        addMessage(message, 'user');
+        
+        // Clear input and disable send button
+        messageInput.value = '';
+        sendButton.disabled = true;
+        sendButton.innerHTML = '<i data-feather="loader" class="spinner"></i>';
+        feather.replace();
+
+        // Prepare data for API call
+        const requestData = {
+            message: message,
+            farm_id: farmSelect.value || null
+        };
+
+        // Send to API (using form submission instead of fetch per guidelines)
+        sendToAPI(requestData);
+    }
+
+    function sendToAPI(data) {
+        // Create a temporary form for submission
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = '{{ url_for("main.chat_message") }}';
+        form.style.display = 'none';
+
+        // Add CSRF token if needed
+        const csrfInput = document.createElement('input');
+        csrfInput.type = 'hidden';
+        csrfInput.name = 'csrf_token';
+        csrfInput.value = '{{ csrf_token() }}';
+        form.appendChild(csrfInput);
+
+        // Add message data
+        const messageInput = document.createElement('input');
+        messageInput.type = 'hidden';
+        messageInput.name = 'message';
+        messageInput.value = data.message;
+        form.appendChild(messageInput);
+
+        if (data.farm_id) {
+            const farmInput = document.createElement('input');
+            farmInput.type = 'hidden';
+            farmInput.name = 'farm_id';
+            farmInput.value = data.farm_id;
+            form.appendChild(farmInput);
+        }
+
+        document.body.appendChild(form);
+
+        // For demo purposes, simulate API response
+        setTimeout(() => {
+            const response = generateMockResponse(data.message);
+            addMessage(response, 'assistant');
+            
+            // Re-enable send button
+            sendButton.disabled = false;
+            sendButton.innerHTML = '<i data-feather="send" data-size="16"></i>';
+            feather.replace();
+            
+            document.body.removeChild(form);
+        }, 1500);
+    }
+
+    function addMessage(content, sender) {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = 'd-flex mb-3';
+
+        if (sender === 'user') {
+            messageDiv.innerHTML = `
+                <div class="flex-grow-1 text-end">
+                    <div class="bg-primary text-white rounded p-3 d-inline-block" style="max-width: 70%;">
+                        ${content}
+                    </div>
+                    <div><small class="text-muted">You</small></div>
+                </div>
+                <div class="ms-3">
+                    <div class="bg-secondary rounded-circle p-2 text-white">
+                        <i data-feather="user" data-size="16"></i>
+                    </div>
+                </div>
+            `;
+        } else {
+            messageDiv.innerHTML = `
+                <div class="me-3">
+                    <div class="bg-primary rounded-circle p-2 text-white">
+                        <i data-feather="cpu" data-size="16"></i>
+                    </div>
+                </div>
+                <div class="flex-grow-1">
+                    <div class="bg-light rounded p-3">
+                        ${content}
+                    </div>
+                    <small class="text-muted">CRAD AI Assistant</small>
+                </div>
+            `;
+        }
+
+        chatMessages.appendChild(messageDiv);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+        feather.replace();
+    }
+
+    function generateMockResponse(message) {
+        // Generate contextual mock responses for demo
+        const lowerMessage = message.toLowerCase();
+        
+        if (lowerMessage.includes('crop') || lowerMessage.includes('plant')) {
+            return `Based on Rwanda's current Season B conditions and your farm's characteristics, I recommend:
+
+            <strong>Top Crop Recommendations:</strong>
+            • <strong>Irish Potato</strong> - Excellent for highland areas (1500m+), high market demand
+            • <strong>Common Beans</strong> - Good nitrogen fixation, suitable for most soil types
+            • <strong>Sweet Potato</strong> - Drought tolerant, good for sandy-loam soils
+
+            <strong>Key Considerations:</strong>
+            • Plant Irish potatoes in February-March for optimal timing
+            • Ensure good drainage for root crops
+            • Consider crop rotation with legumes to improve soil fertility
+
+            Would you like specific fertilizer recommendations for any of these crops?`;
+        }
+        
+        if (lowerMessage.includes('fertilizer')) {
+            return `For optimal fertilizer application in Rwanda's volcanic soils:
+
+            <strong>General NPK Recommendations:</strong>
+            • <strong>Maize:</strong> 120-60-60 kg/ha (N-P-K)
+            • <strong>Beans:</strong> 40-40-30 kg/ha (N-P-K)
+            • <strong>Irish Potato:</strong> 100-80-120 kg/ha (N-P-K)
+
+            <strong>Application Timing:</strong>
+            • Apply NPK compound fertilizer at planting
+            • Top-dress with Urea 4-6 weeks after planting
+            • Split potassium applications for better uptake
+
+            <strong>Rwanda Policy Limits:</strong>
+            • Maximum N: 200 kg/ha
+            • Maximum P: 100 kg/ha
+            • Maximum K: 150 kg/ha
+
+            Remember to conduct soil tests for precise recommendations!`;
+        }
+        
+        if (lowerMessage.includes('irrigation') || lowerMessage.includes('water')) {
+            return `Irrigation planning for Rwanda's dry season (June-August):
+
+            <strong>Water Requirements:</strong>
+            • Vegetables: 4-6mm/day
+            • Cereals: 3-5mm/day
+            • Coffee: 4-5mm/day during flowering
+
+            <strong>Best Practices:</strong>
+            • Irrigate early morning (6-8 AM) or evening (5-7 PM)
+            • Use drip irrigation for efficient water use
+            • Mulch around plants to reduce evaporation
+            • Install rainwater harvesting systems
+
+            <strong>Current Season B Recommendations:</strong>
+            • Monitor soil moisture weekly
+            • Increase irrigation frequency as dry season approaches
+            • Consider drought-tolerant varieties for rainfed areas
+
+            Would you like a specific irrigation schedule for your crops?`;
+        }
+
+        if (lowerMessage.includes('pest') || lowerMessage.includes('disease')) {
+            return `Common pest and disease management for Rwanda:
+
+            <strong>Major Concerns:</strong>
+            • <strong>Fall Armyworm (Maize):</strong> Use Bt varieties or Emamectin benzoate
+            • <strong>Coffee Berry Disease:</strong> Copper-based fungicides, proper pruning
+            • <strong>Bean Angular Leaf Spot:</strong> Resistant varieties, avoid overhead irrigation
+            • <strong>Late Blight (Potato):</strong> Mancozeb applications, good ventilation
+
+            <strong>Integrated Pest Management:</strong>
+            • Use resistant crop varieties when available
+            • Practice crop rotation (3-4 year cycles)
+            • Maintain field hygiene - remove crop residues
+            • Monitor weekly during first 6 weeks after planting
+
+            <strong>Organic Alternatives:</strong>
+            • Neem oil for aphids and whiteflies
+            • Tobacco extract for caterpillars
+            • Companion planting (marigolds with vegetables)
+
+            Always follow Pre-Harvest Interval (PHI) and Re-Entry Interval (REI) guidelines!`;
+        }
+
+        // Default response
+        return `Thank you for your question about "${message}". 
+
+        As your CRAD AI assistant, I'm here to provide agricultural guidance specific to Rwanda's conditions. I can help with:
+
+        • Crop selection and rotation planning
+        • Fertilizer recommendations based on soil conditions
+        • Irrigation scheduling and water management
+        • Pest and disease identification and control
+        • Seasonal planning for Rwanda's A and B seasons
+        • Policy compliance for fertilizers and pesticides
+
+        For the most accurate advice, please:
+        1. Select your farm from the dropdown above
+        2. Provide specific details about your situation
+        3. Mention your current crop growth stage or planned activities
+
+        Could you provide more details about your specific agricultural challenge?`;
+    }
+
+    // Auto-focus on message input
+    messageInput.focus();
+});
+</script>
+{% endblock %}

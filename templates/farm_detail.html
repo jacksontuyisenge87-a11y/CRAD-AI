@@ -1,0 +1,352 @@
+{% extends "base.html" %}
+
+{% block title %}{{ farm.name }} - CRAD AI{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Farm Header -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('main.farms') }}">My Farms</a></li>
+                    <li class="breadcrumb-item active">{{ farm.name }}</li>
+                </ol>
+            </nav>
+            <h2>
+                <i data-feather="map-pin" class="me-2"></i>
+                {{ farm.name }}
+            </h2>
+        </div>
+        <div class="col-md-4 text-end">
+            <div class="btn-group" role="group">
+                <a href="{{ url_for('main.chat') }}?farm_id={{ farm.id }}" class="btn btn-success">
+                    <i data-feather="message-circle" class="me-2"></i>
+                    Ask AI Assistant
+                </a>
+                <button class="btn btn-outline-secondary" type="button" data-bs-toggle="dropdown">
+                    <i data-feather="more-vertical"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" href="#"><i data-feather="edit" class="me-2"></i>Edit Farm</a></li>
+                    <li><a class="dropdown-item" href="#"><i data-feather="download" class="me-2"></i>Export Data</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Farm Overview Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <i data-feather="square" class="text-primary mb-2" data-size="32"></i>
+                    <h4 class="mb-1">{{ farm.area_ha or 'N/A' }}</h4>
+                    <p class="text-muted mb-0">{{ 'hectares' if farm.area_ha else 'Area not set' }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <i data-feather="mountain" class="text-info mb-2" data-size="32"></i>
+                    <h4 class="mb-1">{{ farm.altitude_m or 'N/A' }}</h4>
+                    <p class="text-muted mb-0">{{ 'meters altitude' if farm.altitude_m else 'Altitude not set' }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <i data-feather="trending-up" class="text-success mb-2" data-size="32"></i>
+                    <h4 class="mb-1">{{ soil_samples|length }}</h4>
+                    <p class="text-muted mb-0">Soil Samples</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <i data-feather="clipboard" class="text-warning mb-2" data-size="32"></i>
+                    <h4 class="mb-1">{{ recommendations|length }}</h4>
+                    <p class="text-muted mb-0">Recommendations</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Soil Samples Section -->
+        <div class="col-lg-8 mb-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent border-0 d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i data-feather="clipboard" class="me-2"></i>
+                        Soil Analysis History
+                    </h5>
+                    <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addSoilModal">
+                        <i data-feather="plus" class="me-1"></i>
+                        Add Sample
+                    </button>
+                </div>
+                <div class="card-body">
+                    {% if soil_samples %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>pH</th>
+                                        <th>N (ppm)</th>
+                                        <th>P (ppm)</th>
+                                        <th>K (ppm)</th>
+                                        <th>Texture</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for sample in soil_samples %}
+                                    <tr>
+                                        <td>{{ sample.date.strftime('%b %d, %Y') }}</td>
+                                        <td>
+                                            {% if sample.ph %}
+                                                <span class="badge bg-{{ 'success' if 6.0 <= sample.ph <= 7.0 else 'warning' if 5.5 <= sample.ph < 6.0 or 7.0 < sample.ph <= 7.5 else 'danger' }}">
+                                                    {{ sample.ph }}
+                                                </span>
+                                            {% else %}
+                                                <span class="text-muted">-</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ sample.n_ppm or '-' }}</td>
+                                        <td>{{ sample.p_ppm or '-' }}</td>
+                                        <td>{{ sample.k_ppm or '-' }}</td>
+                                        <td>{{ sample.texture|title if sample.texture else '-' }}</td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary" onclick="viewSoilDetails({{ sample.id }})">
+                                                <i data-feather="eye"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        {% if soil_samples|length > 1 %}
+                        <!-- Soil Trend Chart Placeholder -->
+                        <div class="mt-3 p-3 bg-light rounded">
+                            <h6><i data-feather="trending-up" class="me-1"></i>Soil Health Trends</h6>
+                            <canvas id="soilTrendChart" height="100"></canvas>
+                        </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i data-feather="clipboard" class="text-muted mb-3" data-size="48"></i>
+                            <h6>No Soil Samples Yet</h6>
+                            <p class="text-muted mb-3">
+                                Add soil test results to get personalized crop and fertilizer recommendations.
+                            </p>
+                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addSoilModal">
+                                <i data-feather="plus" class="me-2"></i>
+                                Add First Soil Sample
+                            </button>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions & Recent Recommendations -->
+        <div class="col-lg-4">
+            <!-- Quick Actions -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-transparent border-0">
+                    <h6 class="mb-0">
+                        <i data-feather="zap" class="me-2"></i>
+                        Quick Actions
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-outline-primary" onclick="getCropRecommendations({{ farm.id }})">
+                            <i data-feather="trending-up" class="me-2"></i>
+                            Get Crop Recommendations
+                        </button>
+
+                        {% if soil_samples %}
+                        <button class="btn btn-outline-success" onclick="getFertilizerAdvice({{ farm.id }})">
+                            <i data-feather="droplet" class="me-2"></i>
+                            Fertilizer Recommendations
+                        </button>
+
+                        <button class="btn btn-outline-info" onclick="getIrrigationPlan({{ farm.id }})">
+                            <i data-feather="cloud-rain" class="me-2"></i>
+                            Irrigation Planning
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Recommendations -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent border-0">
+                    <h6 class="mb-0">
+                        <i data-feather="list" class="me-2"></i>
+                        Recent Recommendations
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if recommendations %}
+                        {% for rec in recommendations %}
+                        <div class="d-flex align-items-center mb-3 p-2 rounded border">
+                            <div class="me-3">
+                                {% if rec.recommendation_type == 'crop' %}
+                                    <i data-feather="trending-up" class="text-primary"></i>
+                                {% elif rec.recommendation_type == 'fertilizer' %}
+                                    <i data-feather="droplet" class="text-success"></i>
+                                {% elif rec.recommendation_type == 'irrigation' %}
+                                    <i data-feather="cloud-rain" class="text-info"></i>
+                                {% else %}
+                                    <i data-feather="alert-circle" class="text-warning"></i>
+                                {% endif %}
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="fw-bold small">{{ rec.recommendation_type|title }}</div>
+                                <div class="text-muted small">{{ rec.created_at.strftime('%b %d') }}</div>
+                                {% if rec.confidence_score %}
+                                <div class="small">
+                                    <span class="badge bg-{{ 'success' if rec.confidence_score > 0.8 else 'warning' if rec.confidence_score > 0.6 else 'secondary' }}">
+                                        {{ (rec.confidence_score * 100)|round }}% confidence
+                                    </span>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                        <a href="{{ url_for('main.recommendations') }}" class="btn btn-sm btn-outline-primary w-100">
+                            View All Recommendations
+                        </a>
+                    {% else %}
+                        <div class="text-center text-muted py-3">
+                            <i data-feather="inbox" class="mb-2" data-size="32"></i>
+                            <p class="small mb-0">No recommendations yet</p>
+                            <small>Add soil data to get started</small>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Soil Sample Modal -->
+<div class="modal fade" id="addSoilModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i data-feather="plus-circle" class="me-2"></i>
+                    Add Soil Sample
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <form method="POST" action="{{ url_for('main.add_soil_sample', farm_id=farm.id) }}">
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="ph" class="form-label">pH Level</label>
+                            <input type="number" class="form-control" id="ph" name="ph" 
+                                   step="0.1" min="0" max="14" placeholder="6.5">
+                            <div class="form-text">Optimal range: 6.0 - 7.0</div>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="texture" class="form-label">Soil Texture</label>
+                            <select class="form-select" id="texture" name="texture">
+                                <option value="">Select texture</option>
+                                <option value="sand">Sand</option>
+                                <option value="sandy_loam">Sandy Loam</option>
+                                <option value="loam">Loam</option>
+                                <option value="clay_loam">Clay Loam</option>
+                                <option value="clay">Clay</option>
+                                <option value="volcanic">Volcanic</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="n_ppm" class="form-label">Nitrogen (ppm)</label>
+                            <input type="number" class="form-control" id="n_ppm" name="n_ppm" 
+                                   min="0" placeholder="25">
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+                            <label for="p_ppm" class="form-label">Phosphorus (ppm)</label>
+                            <input type="number" class="form-control" id="p_ppm" name="p_ppm" 
+                                   min="0" placeholder="15">
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+                            <label for="k_ppm" class="form-label">Potassium (ppm)</label>
+                            <input type="number" class="form-control" id="k_ppm" name="k_ppm" 
+                                   min="0" placeholder="120">
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="om_pct" class="form-label">Organic Matter (%)</label>
+                            <input type="number" class="form-control" id="om_pct" name="om_pct" 
+                                   step="0.1" min="0" max="100" placeholder="3.5">
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="moisture_pct" class="form-label">Moisture Content (%)</label>
+                            <input type="number" class="form-control" id="moisture_pct" name="moisture_pct" 
+                                   step="0.1" min="0" max="100" placeholder="25">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i data-feather="check" class="me-2"></i>
+                        Add Soil Sample
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function getCropRecommendations(farmId) {
+    // This would typically make an AJAX call to the API
+    window.location.href = `/api/v1/recommend/crops?farm_id=${farmId}`;
+}
+
+function getFertilizerAdvice(farmId) {
+    // Show modal or redirect to fertilizer recommendation
+    alert('Fertilizer recommendations feature - would integrate with API');
+}
+
+function getIrrigationPlan(farmId) {
+    // Show modal or redirect to irrigation planning
+    alert('Irrigation planning feature - would integrate with API');
+}
+
+function viewSoilDetails(sampleId) {
+    // Show detailed soil sample modal
+    alert(`View soil sample ${sampleId} details`);
+}
+</script>
+{% endblock %}

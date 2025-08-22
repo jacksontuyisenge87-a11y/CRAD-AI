@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block title %}Add Farm - CRAD AI{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Header -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0">
+                        <i data-feather="plus-circle" class="me-2"></i>
+                        Add New Farm
+                    </h3>
+                    <p class="mb-0 mt-2 small">Register your farm to receive personalized agricultural recommendations</p>
+                </div>
+            </div>
+
+            <!-- Form -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <form method="POST" action="{{ url_for('main.new_farm') }}">
+                        <!-- Basic Information -->
+                        <div class="mb-4">
+                            <h5 class="border-bottom pb-2 mb-3">
+                                <i data-feather="info" class="me-2"></i>
+                                Basic Information
+                            </h5>
+
+                            <div class="mb-3">
+                                <label for="name" class="form-label">Farm Name *</label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       id="name" 
+                                       name="name" 
+                                       required 
+                                       placeholder="e.g., My Coffee Farm, Banana Plantation">
+                                <div class="form-text">Choose a descriptive name for your farm</div>
+                            </div>
+                        </div>
+
+                        <!-- Physical Characteristics -->
+                        <div class="mb-4">
+                            <h5 class="border-bottom pb-2 mb-3">
+                                <i data-feather="map" class="me-2"></i>
+                                Physical Characteristics
+                            </h5>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="area_ha" class="form-label">Farm Area (hectares)</label>
+                                    <div class="input-group">
+                                        <input type="number" 
+                                               class="form-control" 
+                                               id="area_ha" 
+                                               name="area_ha" 
+                                               step="0.1" 
+                                               min="0.1"
+                                               placeholder="2.5">
+                                        <span class="input-group-text">ha</span>
+                                    </div>
+                                    <div class="form-text">Total cultivable area in hectares</div>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label for="altitude_m" class="form-label">Altitude (meters)</label>
+                                    <div class="input-group">
+                                        <input type="number" 
+                                               class="form-control" 
+                                               id="altitude_m" 
+                                               name="altitude_m" 
+                                               min="0"
+                                               placeholder="1500">
+                                        <span class="input-group-text">m</span>
+                                    </div>
+                                    <div class="form-text">Altitude above sea level</div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="slope_pct" class="form-label">Slope Percentage</label>
+                                <div class="input-group">
+                                    <input type="number" 
+                                           class="form-control" 
+                                           id="slope_pct" 
+                                           name="slope_pct" 
+                                           min="0" 
+                                           max="100"
+                                           step="0.1"
+                                           placeholder="15">
+                                    <span class="input-group-text">%</span>
+                                </div>
+                                <div class="form-text">Average slope of the farm (0% = flat, 100% = vertical)</div>
+                            </div>
+                        </div>
+
+                        <!-- Location Hints -->
+                        <div class="mb-4">
+                            <h5 class="border-bottom pb-2 mb-3">
+                                <i data-feather="map-pin" class="me-2"></i>
+                                Location Reference
+                            </h5>
+
+                            <div class="alert alert-info">
+                                <h6 class="alert-heading">
+                                    <i data-feather="info" class="me-1"></i>
+                                    Rwanda Location Guidelines
+                                </h6>
+                                <p class="mb-2">Use these altitude ranges as reference for your region:</p>
+                                <ul class="mb-0">
+                                    <li><strong>Lake regions (1000-1200m):</strong> Rusizi, Bugesera</li>
+                                    <li><strong>Central plateau (1200-1500m):</strong> Kigali, Rwamagana</li>
+                                    <li><strong>Highlands (1500-2000m):</strong> Musanze, Huye, Nyamagabe</li>
+                                    <li><strong>Mountain regions (2000m+):</strong> Nyungwe, Volcanoes National Park areas</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Crop Recommendations Preview -->
+                        <div class="mb-4">
+                            <div class="bg-light rounded p-3">
+                                <h6 class="mb-2">
+                                    <i data-feather="activity" class="me-1"></i>
+                                    What's Next?
+                                </h6>
+                                <p class="mb-2 small">After adding your farm, you can:</p>
+                                <ul class="small mb-0">
+                                    <li>Add soil sample data for personalized recommendations</li>
+                                    <li>Get crop suitability assessments for current season</li>
+                                    <li>Receive fertilizer and irrigation guidance</li>
+                                    <li>Chat with CRAD AI assistant for instant advice</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Submit Buttons -->
+                        <div class="d-flex gap-3">
+                            <button type="submit" class="btn btn-primary">
+                                <i data-feather="check" class="me-2"></i>
+                                Add Farm
+                            </button>
+                            <a href="{{ url_for('main.farms') }}" class="btn btn-outline-secondary">
+                                <i data-feather="x" class="me-2"></i>
+                                Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

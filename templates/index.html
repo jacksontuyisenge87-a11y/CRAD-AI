@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="bg-primary text-white py-5 mb-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <h1 class="display-4 fw-bold mb-3">
+                    <i data-feather="tree" class="me-3"></i>
+                    CRAD AI Agricultural Advisory
+                </h1>
+                <p class="lead mb-4">
+                    Empowering Rwandan farmers with AI-driven insights for crop selection, 
+                    fertilizer optimization, and sustainable farming practices.
+                </p>
+                <div class="d-flex gap-3">
+                    {% if current_user.is_authenticated %}
+                        <a href="{{ url_for('main.dashboard') }}" class="btn btn-light btn-lg">
+                            <i data-feather="arrow-right" class="me-2"></i>
+                            Go to Dashboard
+                        </a>
+                    {% else %}
+                        <a href="{{ url_for('auth.register') }}" class="btn btn-light btn-lg">
+                            <i data-feather="user-plus" class="me-2"></i>
+                            Get Started
+                        </a>
+                        <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-lg">
+                            <i data-feather="log-in" class="me-2"></i>
+                            Login
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-4 text-center">
+                <div class="display-1 text-white-50">
+                    <i data-feather="cpu" data-size="120"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Features Section -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <h2 class="text-center mb-5">Comprehensive Agricultural Solutions</h2>
+        </div>
+        
+        <div class="col-lg-4 mb-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="text-primary mb-3">
+                        <i data-feather="trending-up" data-size="48"></i>
+                    </div>
+                    <h4 class="card-title">Crop Recommendations</h4>
+                    <p class="card-text text-muted">
+                        AI-powered crop selection based on soil analysis, weather patterns, 
+                        and local growing conditions in Rwanda.
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4 mb-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="text-success mb-3">
+                        <i data-feather="droplet" data-size="48"></i>
+                    </div>
+                    <h4 class="card-title">Smart Fertilization</h4>
+                    <p class="card-text text-muted">
+                        Precise NPK recommendations with timing schedules, 
+                        organic alternatives, and policy compliance checks.
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4 mb-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="text-info mb-3">
+                        <i data-feather="cloud-rain" data-size="48"></i>
+                    </div>
+                    <h4 class="card-title">Irrigation Planning</h4>
+                    <p class="card-text text-muted">
+                        Water management guidance with weather forecasts, 
+                        ET calculations, and efficient irrigation schedules.
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4 mb-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="text-warning mb-3">
+                        <i data-feather="shield" data-size="48"></i>
+                    </div>
+                    <h4 class="card-title">Disease & Pest Management</h4>
+                    <p class="card-text text-muted">
+                        Early warning systems and integrated pest management 
+                        strategies with safe, effective treatments.
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4 mb-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="text-secondary mb-3">
+                        <i data-feather="message-circle" data-size="48"></i>
+                    </div>
+                    <h4 class="card-title">AI Assistant</h4>
+                    <p class="card-text text-muted">
+                        Chat with CRAD AI for instant agricultural advice, 
+                        personalized to your farm's specific conditions.
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4 mb-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="text-danger mb-3">
+                        <i data-feather="globe" data-size="48"></i>
+                    </div>
+                    <h4 class="card-title">Weather Integration</h4>
+                    <p class="card-text text-muted">
+                        Real-time weather data and 7-day forecasts 
+                        to optimize farming decisions and timing.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rwanda Focus Section -->
+    <div class="row mb-5">
+        <div class="col-lg-6 mb-4">
+            <h3>Built for Rwanda</h3>
+            <ul class="list-unstyled">
+                <li class="mb-2">
+                    <i data-feather="check" class="text-success me-2"></i>
+                    Optimized for volcanic soils and highland conditions
+                </li>
+                <li class="mb-2">
+                    <i data-feather="check" class="text-success me-2"></i>
+                    Supports both Season A (Sept-Jan) and Season B (Feb-July)
+                </li>
+                <li class="mb-2">
+                    <i data-feather="check" class="text-success me-2"></i>
+                    Local crop varieties: coffee, tea, beans, maize, irish potato
+                </li>
+                <li class="mb-2">
+                    <i data-feather="check" class="text-success me-2"></i>
+                    Compliance with Rwanda agricultural policies
+                </li>
+                <li class="mb-2">
+                    <i data-feather="check" class="text-success me-2"></i>
+                    Terracing and slope management recommendations
+                </li>
+            </ul>
+        </div>
+        <div class="col-lg-6 mb-4">
+            <h3>Key Benefits</h3>
+            <ul class="list-unstyled">
+                <li class="mb-2">
+                    <i data-feather="arrow-up" class="text-primary me-2"></i>
+                    Increase crop yields by 15-30%
+                </li>
+                <li class="mb-2">
+                    <i data-feather="dollar-sign" class="text-success me-2"></i>
+                    Optimize fertilizer costs and reduce waste
+                </li>
+                <li class="mb-2">
+                    <i data-feather="droplet" class="text-info me-2"></i>
+                    Improve water use efficiency
+                </li>
+                <li class="mb-2">
+                    <i data-feather="tree" class="text-success me-2"></i>
+                    Promote sustainable farming practices
+                </li>
+                <li class="mb-2">
+                    <i data-feather="smartphone" class="text-secondary me-2"></i>
+                    Access expert advice anytime, anywhere
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Call to Action -->
+    {% if not current_user.is_authenticated %}
+    <div class="text-center py-5 bg-light rounded">
+        <h3 class="mb-3">Ready to Transform Your Farm?</h3>
+        <p class="lead text-muted mb-4">
+            Join thousands of Rwandan farmers already using CRAD AI to improve their harvests
+        </p>
+        <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg">
+            <i data-feather="user-plus" class="me-2"></i>
+            Start Your Free Trial
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

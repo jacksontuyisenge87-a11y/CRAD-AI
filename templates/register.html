@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}Register - CRAD AI{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center mt-5">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white text-center">
+                    <h3 class="mb-0">
+                        <i data-feather="user-plus" class="me-2"></i>
+                        Join CRAD AI
+                    </h3>
+                    <p class="mb-0 mt-2 small">Start your agricultural journey with AI-powered insights</p>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST" action="{{ url_for('auth.register') }}">
+                        <div class="mb-3">
+                            <label for="username" class="form-label">Username</label>
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i data-feather="user"></i>
+                                </span>
+                                <input type="text" 
+                                       class="form-control" 
+                                       id="username" 
+                                       name="username" 
+                                       required 
+                                       autofocus
+                                       placeholder="Choose a username">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email Address</label>
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i data-feather="mail"></i>
+                                </span>
+                                <input type="email" 
+                                       class="form-control" 
+                                       id="email" 
+                                       name="email" 
+                                       required
+                                       placeholder="your.email@example.com">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Password</label>
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i data-feather="lock"></i>
+                                </span>
+                                <input type="password" 
+                                       class="form-control" 
+                                       id="password" 
+                                       name="password" 
+                                       required
+                                       minlength="6"
+                                       placeholder="Choose a secure password">
+                            </div>
+                            <div class="form-text">Password must be at least 6 characters long.</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="role" class="form-label">Role</label>
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i data-feather="briefcase"></i>
+                                </span>
+                                <select class="form-select" id="role" name="role" required>
+                                    <option value="farmer" selected>Farmer</option>
+                                    <option value="agronomist">Agronomist</option>
+                                    <option value="admin">Administrator</option>
+                                </select>
+                            </div>
+                            <div class="form-text">
+                                <small>
+                                    <strong>Farmer:</strong> Access to farm management and AI recommendations<br>
+                                    <strong>Agronomist:</strong> Advanced analysis tools and multi-farm support<br>
+                                    <strong>Administrator:</strong> System management and user oversight
+                                </small>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid mb-3">
+                            <button type="submit" class="btn btn-primary">
+                                <i data-feather="user-plus" class="me-2"></i>
+                                Create Account
+                            </button>
+                        </div>
+                        
+                        <div class="text-center">
+                            <p class="text-muted">
+                                Already have an account? 
+                                <a href="{{ url_for('auth.login') }}" class="text-decoration-none">
+                                    Sign in here
+                                </a>
+                            </p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Benefits reminder -->
+            <div class="card mt-3 border-success">
+                <div class="card-body text-center">
+                    <h6 class="text-success mb-2">
+                        <i data-feather="check-circle" class="me-1"></i>
+                        What You'll Get
+                    </h6>
+                    <div class="row text-center">
+                        <div class="col-4">
+                            <i data-feather="trending-up" class="text-primary"></i>
+                            <div class="small mt-1">Crop Recommendations</div>
+                        </div>
+                        <div class="col-4">
+                            <i data-feather="droplet" class="text-info"></i>
+                            <div class="small mt-1">Smart Fertilization</div>
+                        </div>
+                        <div class="col-4">
+                            <i data-feather="message-circle" class="text-success"></i>
+                            <div class="small mt-1">AI Assistant</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

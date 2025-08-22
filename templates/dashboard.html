@@ -1,0 +1,251 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - CRAD AI{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Welcome Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="bg-primary text-white rounded p-4">
+                <h2 class="mb-2">
+                    <i data-feather="sun" class="me-2"></i>
+                    Welcome back, {{ current_user.username }}!
+                </h2>
+                <p class="mb-0 lead">
+                    {% if current_user.role == 'farmer' %}
+                        Ready to optimize your farming operations with AI-powered insights?
+                    {% elif current_user.role == 'agronomist' %}
+                        Manage your clients' farms and provide expert agricultural guidance.
+                    {% else %}
+                        Monitor and manage the CRAD AI agricultural advisory system.
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <div class="text-primary mb-2">
+                        <i data-feather="map" data-size="32"></i>
+                    </div>
+                    <h3 class="mb-1">{{ farms|length }}</h3>
+                    <p class="text-muted mb-0">{{ 'Farm' if farms|length == 1 else 'Farms' }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <div class="text-success mb-2">
+                        <i data-feather="trending-up" data-size="32"></i>
+                    </div>
+                    <h3 class="mb-1">{{ recommendations|length }}</h3>
+                    <p class="text-muted mb-0">Recent Recommendations</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <div class="text-info mb-2">
+                        <i data-feather="calendar" data-size="32"></i>
+                    </div>
+                    <h3 class="mb-1">{{ 'A' if 'A' in ['A'] else 'B' }}</h3>
+                    <p class="text-muted mb-0">Current Season</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <div class="text-warning mb-2">
+                        <i data-feather="thermometer" data-size="32"></i>
+                    </div>
+                    <h3 class="mb-1">22°C</h3>
+                    <p class="text-muted mb-0">Weather Today</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Quick Actions -->
+        <div class="col-lg-8 mb-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent border-0">
+                    <h5 class="mb-0">
+                        <i data-feather="zap" class="me-2"></i>
+                        Quick Actions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <a href="{{ url_for('main.new_farm') }}" class="btn btn-outline-primary w-100 p-3">
+                                <i data-feather="plus-circle" class="me-2"></i>
+                                <div>
+                                    <div class="fw-bold">Add New Farm</div>
+                                    <small class="text-muted">Register a new farm for management</small>
+                                </div>
+                            </a>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <a href="{{ url_for('main.chat') }}" class="btn btn-outline-success w-100 p-3">
+                                <i data-feather="message-circle" class="me-2"></i>
+                                <div>
+                                    <div class="fw-bold">Ask AI Assistant</div>
+                                    <small class="text-muted">Get instant agricultural advice</small>
+                                </div>
+                            </a>
+                        </div>
+
+                        {% if farms %}
+                        <div class="col-md-6 mb-3">
+                            <a href="{{ url_for('main.farm_detail', farm_id=farms[0].id) }}" class="btn btn-outline-info w-100 p-3">
+                                <i data-feather="clipboard" class="me-2"></i>
+                                <div>
+                                    <div class="fw-bold">Add Soil Sample</div>
+                                    <small class="text-muted">Record new soil test results</small>
+                                </div>
+                            </a>
+                        </div>
+                        {% endif %}
+
+                        <div class="col-md-6 mb-3">
+                            <a href="{{ url_for('main.recommendations') }}" class="btn btn-outline-warning w-100 p-3">
+                                <i data-feather="eye" class="me-2"></i>
+                                <div>
+                                    <div class="fw-bold">View All Recommendations</div>
+                                    <small class="text-muted">Review past AI suggestions</small>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="col-lg-4 mb-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent border-0">
+                    <h5 class="mb-0">
+                        <i data-feather="activity" class="me-2"></i>
+                        Recent Activity
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if recommendations %}
+                        {% for rec in recommendations %}
+                        <div class="d-flex align-items-center mb-3 p-2 bg-light rounded">
+                            <div class="me-3">
+                                {% if rec.recommendation_type == 'crop' %}
+                                    <i data-feather="trending-up" class="text-primary"></i>
+                                {% elif rec.recommendation_type == 'fertilizer' %}
+                                    <i data-feather="droplet" class="text-success"></i>
+                                {% elif rec.recommendation_type == 'irrigation' %}
+                                    <i data-feather="cloud-rain" class="text-info"></i>
+                                {% else %}
+                                    <i data-feather="alert-circle" class="text-warning"></i>
+                                {% endif %}
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="fw-bold small">{{ rec.recommendation_type|title }} Recommendation</div>
+                                <div class="text-muted small">{{ rec.created_at.strftime('%b %d, %Y') }}</div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center text-muted py-4">
+                            <i data-feather="inbox" class="mb-2" data-size="32"></i>
+                            <p class="mb-0">No recent activity</p>
+                            <small>Start by adding a farm or asking the AI assistant</small>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Farm Overview -->
+    {% if farms %}
+    <div class="row">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent border-0 d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i data-feather="map" class="me-2"></i>
+                        Your Farms
+                    </h5>
+                    <a href="{{ url_for('main.farms') }}" class="btn btn-sm btn-outline-primary">
+                        View All
+                    </a>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for farm in farms[:3] %}
+                        <div class="col-lg-4 mb-3">
+                            <div class="card border h-100">
+                                <div class="card-body">
+                                    <h6 class="card-title">{{ farm.name }}</h6>
+                                    <div class="text-muted small mb-2">
+                                        {% if farm.area_ha %}
+                                            <i data-feather="square" class="me-1"></i>
+                                            {{ farm.area_ha }} hectares
+                                        {% endif %}
+                                        {% if farm.altitude_m %}
+                                            <br><i data-feather="layers" class="me-1"></i>
+                                            {{ farm.altitude_m }}m altitude
+                                        {% endif %}
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <small class="text-muted">
+                                            {{ farm.soil_samples.count() }} soil samples
+                                        </small>
+                                        <a href="{{ url_for('main.farm_detail', farm_id=farm.id) }}"
+                                           class="btn btn-sm btn-outline-primary">
+                                            View Details
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <!-- No Farms State -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center py-5">
+                    <div class="text-muted mb-3">
+                        <i data-feather="map-pin" data-size="64"></i>
+                    </div>
+                    <h4 class="mb-3">No Farms Registered</h4>
+                    <p class="text-muted mb-4">
+                        Get started by adding your first farm to receive personalized agricultural recommendations.
+                    </p>
+                    <a href="{{ url_for('main.new_farm') }}" class="btn btn-primary">
+                        <i data-feather="plus-circle" class="me-2"></i>
+                        Add Your First Farm
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

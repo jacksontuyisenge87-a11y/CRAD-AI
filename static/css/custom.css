@@ -1,0 +1,578 @@
+/* Custom CSS for CRAD AI Agricultural Advisory System - Professional Light Theme */
+
+/* Color Palette - Professional White & Green Theme */
+:root {
+    /* Primary green shades for agricultural theme */
+    --crad-primary: #059669;       /* Emerald 600 */
+    --crad-primary-light: #10b981; /* Emerald 500 */
+    --crad-primary-dark: #047857;  /* Emerald 700 */
+    --crad-primary-50: #ecfdf5;    /* Emerald 50 */
+    --crad-primary-100: #d1fae5;   /* Emerald 100 */
+    
+    /* Secondary green tones */
+    --crad-secondary: #16a34a;     /* Green 600 */
+    --crad-secondary-light: #22c55e; /* Green 500 */
+    --crad-secondary-dark: #15803d; /* Green 700 */
+    
+    /* Accent colors for different types */
+    --crad-info: #0ea5e9;          /* Sky 500 */
+    --crad-success: #059669;       /* Same as primary */
+    --crad-warning: #d97706;       /* Amber 600 */
+    --crad-danger: #dc2626;        /* Red 600 */
+    
+    /* Neutral colors for clean design */
+    --crad-gray-50: #f9fafb;
+    --crad-gray-100: #f3f4f6;
+    --crad-gray-200: #e5e7eb;
+    --crad-gray-300: #d1d5db;
+    --crad-gray-400: #9ca3af;
+    --crad-gray-500: #6b7280;
+    --crad-gray-600: #4b5563;
+    --crad-gray-700: #374151;
+    --crad-gray-800: #1f2937;
+    --crad-gray-900: #111827;
+}
+
+/* Base styling for professional appearance */
+body {
+    background-color: var(--crad-gray-50);
+    color: var(--crad-gray-800);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.6;
+}
+
+/* Navigation styling - Clean white with green accents */
+.navbar {
+    background-color: white !important;
+    border-bottom: 2px solid var(--crad-primary-100);
+    padding: 1rem 0;
+}
+
+.navbar-brand {
+    font-weight: 700;
+    font-size: 1.5rem;
+    color: var(--crad-primary) !important;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.navbar-brand i {
+    color: var(--crad-primary);
+    width: 24px;
+    height: 24px;
+}
+
+.navbar-nav .nav-link {
+    color: var(--crad-gray-600) !important;
+    font-weight: 500;
+    padding: 0.5rem 1rem !important;
+    border-radius: 0.5rem;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.navbar-nav .nav-link:hover {
+    color: var(--crad-primary) !important;
+    background-color: var(--crad-primary-50);
+}
+
+.navbar-nav .nav-link.active {
+    color: var(--crad-primary) !important;
+    background-color: var(--crad-primary-100);
+}
+
+.dropdown-menu {
+    border: 1px solid var(--crad-gray-200);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    border-radius: 0.75rem;
+}
+
+/* Card enhancements for professional look */
+.card {
+    border: 1px solid var(--crad-gray-200);
+    border-radius: 1rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    background-color: white;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+}
+
+.card-header {
+    background-color: var(--crad-primary);
+    color: white;
+    border-radius: 1rem 1rem 0 0 !important;
+    border-bottom: none;
+    padding: 1.5rem;
+}
+
+.card-header h3, .card-header h4, .card-header h5 {
+    margin-bottom: 0;
+    font-weight: 600;
+}
+
+.card-body {
+    padding: 1.5rem;
+}
+
+/* Button styling - Professional green theme */
+.btn {
+    border-radius: 0.5rem;
+    font-weight: 500;
+    padding: 0.75rem 1.5rem;
+    transition: all 0.2s ease;
+    border-width: 1px;
+}
+
+.btn-primary {
+    background-color: var(--crad-primary);
+    border-color: var(--crad-primary);
+    color: white;
+}
+
+.btn-primary:hover, .btn-primary:focus {
+    background-color: var(--crad-primary-dark);
+    border-color: var(--crad-primary-dark);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3);
+}
+
+.btn-success {
+    background-color: var(--crad-secondary);
+    border-color: var(--crad-secondary);
+    color: white;
+}
+
+.btn-success:hover, .btn-success:focus {
+    background-color: var(--crad-secondary-dark);
+    border-color: var(--crad-secondary-dark);
+}
+
+.btn-outline-primary {
+    color: var(--crad-primary);
+    border-color: var(--crad-primary);
+    background-color: transparent;
+}
+
+.btn-outline-primary:hover, .btn-outline-primary:focus {
+    background-color: var(--crad-primary);
+    border-color: var(--crad-primary);
+    color: white;
+}
+
+.btn-light {
+    background-color: var(--crad-gray-100);
+    border-color: var(--crad-gray-200);
+    color: var(--crad-gray-700);
+}
+
+.btn-light:hover, .btn-light:focus {
+    background-color: var(--crad-gray-200);
+    border-color: var(--crad-gray-300);
+}
+
+/* Form controls - Clean and modern */
+.form-control, .form-select {
+    border: 1px solid var(--crad-gray-300);
+    border-radius: 0.5rem;
+    padding: 0.75rem;
+    font-size: 0.95rem;
+    transition: all 0.2s ease;
+    background-color: white;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: var(--crad-primary);
+    box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.1);
+    outline: none;
+}
+
+.form-label {
+    font-weight: 500;
+    color: var(--crad-gray-700);
+    margin-bottom: 0.5rem;
+}
+
+.input-group-text {
+    background-color: var(--crad-gray-100);
+    border-color: var(--crad-gray-300);
+    color: var(--crad-gray-600);
+    font-weight: 500;
+}
+
+/* Alert styling for better UX */
+.alert {
+    border-radius: 0.75rem;
+    border: none;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1rem;
+}
+
+.alert-success {
+    background-color: var(--crad-primary-50);
+    color: var(--crad-primary-dark);
+    border-left: 4px solid var(--crad-primary);
+}
+
+.alert-danger {
+    background-color: #fef2f2;
+    color: var(--crad-danger);
+    border-left: 4px solid var(--crad-danger);
+}
+
+.alert-info {
+    background-color: #f0f9ff;
+    color: var(--crad-info);
+    border-left: 4px solid var(--crad-info);
+}
+
+.alert-warning {
+    background-color: #fffbeb;
+    color: var(--crad-warning);
+    border-left: 4px solid var(--crad-warning);
+}
+
+/* Badge styling */
+.badge {
+    font-weight: 500;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.5rem;
+    font-size: 0.8rem;
+}
+
+.badge.bg-primary {
+    background-color: var(--crad-primary) !important;
+}
+
+.badge.bg-success {
+    background-color: var(--crad-secondary) !important;
+}
+
+/* Table styling */
+.table {
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.table th {
+    background-color: var(--crad-gray-50);
+    color: var(--crad-gray-700);
+    font-weight: 600;
+    border-bottom: 2px solid var(--crad-gray-200);
+    padding: 1rem;
+}
+
+.table td {
+    padding: 1rem;
+    border-bottom: 1px solid var(--crad-gray-200);
+    vertical-align: middle;
+}
+
+.table-hover tbody tr:hover {
+    background-color: var(--crad-primary-50);
+}
+
+/* Hero section styling */
+.bg-primary {
+    background: linear-gradient(135deg, var(--crad-primary) 0%, var(--crad-secondary) 100%) !important;
+}
+
+/* Footer styling */
+footer {
+    background-color: var(--crad-gray-100) !important;
+    color: var(--crad-gray-600);
+    border-top: 1px solid var(--crad-gray-200);
+}
+
+footer p {
+    margin-bottom: 0.5rem;
+    color: var(--crad-gray-600);
+}
+
+footer .small {
+    font-size: 0.9rem;
+}
+
+/* Dashboard specific styles */
+.dashboard-welcome {
+    background: linear-gradient(135deg, var(--crad-primary) 0%, var(--crad-secondary) 100%);
+    color: white;
+    border-radius: 1rem;
+    padding: 2rem;
+    margin-bottom: 2rem;
+}
+
+.dashboard-stat-card {
+    background: white;
+    border: 1px solid var(--crad-gray-200);
+    border-radius: 1rem;
+    padding: 1.5rem;
+    text-align: center;
+    transition: all 0.3s ease;
+}
+
+.dashboard-stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+}
+
+.dashboard-stat-card .display-6 {
+    color: var(--crad-primary);
+    font-weight: 700;
+}
+
+/* Farm cards */
+.farm-overview-card {
+    background: linear-gradient(135deg, var(--crad-primary) 0%, var(--crad-secondary) 100%);
+    color: white;
+    border: none;
+    border-radius: 1rem;
+}
+
+.farm-overview-card .card-body {
+    padding: 2rem;
+}
+
+/* Soil sample indicators */
+.soil-sample-card {
+    border-left: 4px solid var(--crad-primary);
+    background-color: white;
+}
+
+.soil-sample-card.ph-warning {
+    border-left-color: var(--crad-warning);
+}
+
+.soil-sample-card.ph-danger {
+    border-left-color: var(--crad-danger);
+}
+
+/* Recommendation type indicators */
+.rec-type-crop {
+    background-color: var(--crad-primary) !important;
+}
+
+.rec-type-fertilizer {
+    background-color: var(--crad-secondary) !important;
+}
+
+.rec-type-irrigation {
+    background-color: var(--crad-info) !important;
+}
+
+.rec-type-pest {
+    background-color: var(--crad-warning) !important;
+}
+
+/* Progress bars for suitability scores */
+.progress {
+    height: 8px;
+    border-radius: 4px;
+    background-color: var(--crad-gray-200);
+}
+
+.progress-bar {
+    background-color: var(--crad-primary);
+    transition: width 0.8s ease;
+}
+
+/* Chat interface */
+.chat-messages {
+    background-color: white;
+    border: 1px solid var(--crad-gray-200);
+    border-radius: 1rem;
+    max-height: 500px;
+    overflow-y: auto;
+    padding: 1rem;
+}
+
+.chat-message {
+    margin-bottom: 1rem;
+    padding: 1rem;
+    border-radius: 0.75rem;
+}
+
+.chat-message.user {
+    background-color: var(--crad-primary-50);
+    margin-left: 2rem;
+}
+
+.chat-message.assistant {
+    background-color: var(--crad-gray-100);
+    margin-right: 2rem;
+}
+
+/* Seasonal indicators */
+.season-a {
+    background: linear-gradient(45deg, var(--crad-warning), #f59e0b);
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    font-weight: 500;
+}
+
+.season-b {
+    background: linear-gradient(45deg, var(--crad-info), #1d4ed8);
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    font-weight: 500;
+}
+
+/* Health indicators */
+.health-excellent { 
+    border-left: 4px solid var(--crad-primary);
+    background-color: var(--crad-primary-50);
+}
+
+.health-good { 
+    border-left: 4px solid var(--crad-secondary);
+    background-color: #f0fdf4;
+}
+
+.health-fair { 
+    border-left: 4px solid var(--crad-warning);
+    background-color: #fffbeb;
+}
+
+.health-poor { 
+    border-left: 4px solid var(--crad-danger);
+    background-color: #fef2f2;
+}
+
+/* Utility classes */
+.text-crad-primary { color: var(--crad-primary) !important; }
+.text-crad-secondary { color: var(--crad-secondary) !important; }
+.text-crad-success { color: var(--crad-secondary) !important; }
+.text-crad-info { color: var(--crad-info) !important; }
+.text-crad-warning { color: var(--crad-warning) !important; }
+.text-crad-danger { color: var(--crad-danger) !important; }
+
+.bg-crad-primary { background-color: var(--crad-primary) !important; }
+.bg-crad-secondary { background-color: var(--crad-secondary) !important; }
+.bg-crad-light { background-color: var(--crad-primary-50) !important; }
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .container {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+    
+    .card-body {
+        padding: 1rem;
+    }
+    
+    .dashboard-welcome {
+        padding: 1.5rem;
+        text-align: center;
+    }
+    
+    .btn {
+        padding: 0.5rem 1rem;
+    }
+    
+    .navbar-brand {
+        font-size: 1.25rem;
+    }
+}
+
+/* Loading states */
+.loading {
+    position: relative;
+    pointer-events: none;
+    opacity: 0.7;
+}
+
+.loading::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 20px;
+    height: 20px;
+    margin: -10px 0 0 -10px;
+    border: 2px solid transparent;
+    border-top: 2px solid var(--crad-primary);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+/* Animation utilities */
+.fade-in {
+    animation: fadeIn 0.4s ease-out;
+}
+
+@keyframes fadeIn {
+    from { 
+        opacity: 0; 
+        transform: translateY(20px); 
+    }
+    to { 
+        opacity: 1; 
+        transform: translateY(0); 
+    }
+}
+
+/* Focus states for accessibility */
+.btn:focus, .form-control:focus, .form-select:focus {
+    outline: 2px solid var(--crad-primary);
+    outline-offset: 2px;
+}
+
+/* Rwanda-specific styling */
+.rwanda-highlight {
+    background: linear-gradient(to right, 
+        #0066cc 0%, #0066cc 33%, 
+        #ffcc00 33%, #ffcc00 66%, 
+        #009933 66%, #009933 100%);
+    height: 4px;
+    border-radius: 2px;
+    margin-bottom: 1rem;
+}
+
+/* Professional shadows and spacing */
+.shadow-custom {
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+.shadow-custom-lg {
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+/* Icons styling */
+.feather {
+    width: 20px;
+    height: 20px;
+    vertical-align: middle;
+    stroke: currentColor;
+}
+
+/* Modal enhancements */
+.modal-content {
+    border-radius: 1rem;
+    border: none;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+}
+
+.modal-header {
+    border-bottom: 1px solid var(--crad-gray-200);
+    background-color: var(--crad-gray-50);
+    border-radius: 1rem 1rem 0 0;
+}
+
+.modal-footer {
+    border-top: 1px solid var(--crad-gray-200);
+    background-color: var(--crad-gray-50);
+}
